@@ -14,6 +14,8 @@ A collection of cloud-native resources and educational materials.
 - [Opentelemetry](https://github.com/christian-dussol-cloud-native/opentelemetry) - Vendor-neutral observability framework for traces, metrics and logs
 - [Prometheus](https://github.com/christian-dussol-cloud-native/prometheus) - Metrics collection, alerting and monitoring for cloud-native environments
 - [Istio](https://github.com/christian-dussol-cloud-native/istio) - Service mesh for mTLS, identity-based authorization, traffic management and L7 metrics
+- [HAMi](https://github.com/christian-dussol-cloud-native/hami) - GPU virtualization and sharing on Kubernetes
+- [Fluid](https://github.com/christian-dussol-cloud-native/fluid) - Dataset orchestration and caching on Kubernetes
 - [Cloud Security](https://github.com/christian-dussol-cloud-native/cloud-security) - Cloud security 
 
 ## 📚 About
