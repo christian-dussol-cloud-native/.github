@@ -1,0 +1,72 @@
+# Reusable CI for the hands-on repos of the organizations (labs, policy sets, studies).
+# Call it from a repo with:
+#   jobs:
+#     lab-ci:
+#       uses: christian-dussol-cloud-native/.github/.github/workflows/lab-ci.yml@main
+name: Lab CI
+
+on:
+  workflow_call:
+    inputs:
+      kubernetes-version:
+        description: Kubernetes version used to validate manifests (kubeconform schema)
+        type: string
+        default: master
+      manifests:
+        description: Space-separated git pathspecs of the Kubernetes manifests to validate
+        type: string
+        default: "labs/*/manifests/*.yaml labs/*/manifests/*.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Repo conventions (file names, em dashes)
+        run: |
+          bad=$(git ls-files | grep -E '[ #]' || true)
+          if [ -n "$bad" ]; then
+            echo "::error::File names must not contain spaces or '#':"
+            echo "$bad"
+            exit 1
+          fi
+          md=$(git ls-files '*.md')
+          if [ -n "$md" ] && grep -n '—' $md; then
+            echo "::error::Em dash found in Markdown. Use a comma, a colon, parentheses, or restructure."
+            exit 1
+          fi
+
+      - name: YAML (yamllint)
+        run: |
+          cfg=()
+          if [ ! -f .yamllint ] && [ ! -f .yamllint.yaml ] && [ ! -f .yamllint.yml ]; then
+            cfg=(-d '{extends: default, rules: {line-length: disable, document-start: disable, truthy: {check-keys: false}}}')
+          fi
+          pipx run yamllint==1.38.0 --strict "${cfg[@]}" .
+
+      - name: Shell scripts (shellcheck)
+        run: |
+          files=$(git ls-files '*.sh')
+          if [ -n "$files" ]; then shellcheck $files; else echo "No shell scripts."; fi
+
+      - name: Markdown (markdownlint)
+        run: |
+          cfg=()
+          if [ ! -f .markdownlint.yaml ] && [ ! -f .markdownlint.json ]; then
+            printf 'default: true\nMD013: false\nMD033: false\nMD041: false\n' > "$RUNNER_TEMP/markdownlint.yaml"
+            cfg=(--config "$RUNNER_TEMP/markdownlint.yaml")
+          fi
+          npx --yes markdownlint-cli@0.50.1 "${cfg[@]}" '**/*.md'
+
+      - name: Kubernetes manifests (kubeconform)
+        run: |
+          read -r -a specs <<< "${{ inputs.manifests }}"
+          files=$(git ls-files -- "${specs[@]}" | grep -v -E 'kind-config' || true)
+          if [ -z "$files" ]; then echo "No manifests."; exit 0; fi
+          curl -sSL https://github.com/yannh/kubeconform/releases/download/v0.8.0/kubeconform-linux-amd64.tar.gz | tar xz kubeconform
+          ./kubeconform -strict -summary -ignore-missing-schemas \
+            -kubernetes-version "${{ inputs.kubernetes-version }}" $files
