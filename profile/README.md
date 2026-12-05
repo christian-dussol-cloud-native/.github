@@ -16,6 +16,8 @@ A collection of cloud-native resources and educational materials.
 - [Istio](https://github.com/christian-dussol-cloud-native/istio) - Service mesh for mTLS, identity-based authorization, traffic management and L7 metrics
 - [HAMi](https://github.com/christian-dussol-cloud-native/hami) - GPU virtualization and sharing on Kubernetes
 - [Fluid](https://github.com/christian-dussol-cloud-native/fluid) - Dataset orchestration and caching on Kubernetes
+- [Kueue and Volcano](https://github.com/christian-dussol-cloud-native/kueue-volcano) - Gang scheduling and batch admission on Kubernetes
+- [Lab template](https://github.com/christian-dussol-cloud-native/lab-template) - Template for the hands-on repositories of this organization
 - [Cloud Security](https://github.com/christian-dussol-cloud-native/cloud-security) - Cloud security 
 
 ## 📚 About
