@@ -1,4 +1,5 @@
-# Reusable CI for lab repos. Call it from a lab repo with:
+# Reusable CI for the hands-on repos of the organizations (labs, policy sets, studies).
+# Call it from a repo with:
 #   jobs:
 #     lab-ci:
 #       uses: christian-dussol-cloud-native/.github/.github/workflows/lab-ci.yml@main
@@ -11,6 +12,10 @@ on:
         description: Kubernetes version used to validate manifests (kubeconform schema)
         type: string
         default: master
+      manifests:
+        description: Space-separated git pathspecs of the Kubernetes manifests to validate
+        type: string
+        default: "labs/*/manifests/*.yaml labs/*/manifests/*.yml"
 
 permissions:
   contents: read
@@ -59,7 +64,8 @@ jobs:
 
       - name: Kubernetes manifests (kubeconform)
         run: |
-          files=$(git ls-files 'labs/*/manifests/*.yaml' 'labs/*/manifests/*.yml' | grep -v -E 'kind-config' || true)
+          read -r -a specs <<< "${{ inputs.manifests }}"
+          files=$(git ls-files -- "${specs[@]}" | grep -v -E 'kind-config' || true)
           if [ -z "$files" ]; then echo "No manifests."; exit 0; fi
           curl -sSL https://github.com/yannh/kubeconform/releases/download/v0.8.0/kubeconform-linux-amd64.tar.gz | tar xz kubeconform
           ./kubeconform -strict -summary -ignore-missing-schemas \
